@@ -516,11 +516,29 @@ func uniffiCheckChecksums() {
 	}
 	{
 	checksum := rustCall(func(_uniffiStatus *C.RustCallStatus) C.uint16_t {
+		return C.uniffi_ens_checksum_method_connectionid_as_string()
+	})
+	if checksum != 9191 {
+		// If this happens try cleaning and rebuilding your project
+		panic("ens: uniffi_ens_checksum_method_connectionid_as_string: UniFFI API checksum mismatch")
+	}
+	}
+	{
+	checksum := rustCall(func(_uniffiStatus *C.RustCallStatus) C.uint16_t {
 		return C.uniffi_ens_checksum_constructor_config_new()
 	})
 	if checksum != 47748 {
 		// If this happens try cleaning and rebuilding your project
 		panic("ens: uniffi_ens_checksum_constructor_config_new: UniFFI API checksum mismatch")
+	}
+	}
+	{
+	checksum := rustCall(func(_uniffiStatus *C.RustCallStatus) C.uint16_t {
+		return C.uniffi_ens_checksum_constructor_connectionid_new()
+	})
+	if checksum != 31367 {
+		// If this happens try cleaning and rebuilding your project
+		panic("ens: uniffi_ens_checksum_constructor_connectionid_new: UniFFI API checksum mismatch")
 	}
 	}
 	{
@@ -1202,6 +1220,96 @@ func (_ FfiDestroyerConnection) Destroy(value *Connection) {
 
 
 
+// Identifier of a single VPN session, shared by its ENS connection and its
+// VPN connection. Generate a new one for every VPN session started by the
+// user and reuse it for all reconnections within that session.
+type ConnectionIdInterface interface {
+	// Textual form of the identifier, to pass to the VPN protocol
+	// (OpenVPN, NordWhisper, etc.).
+	AsString() string
+}
+// Identifier of a single VPN session, shared by its ENS connection and its
+// VPN connection. Generate a new one for every VPN session started by the
+// user and reuse it for all reconnections within that session.
+type ConnectionId struct {
+	ffiObject FfiObject
+}
+// Generates a new random identifier.
+func NewConnectionId() *ConnectionId {
+	return FfiConverterConnectionIdINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) unsafe.Pointer {
+		return C.uniffi_ens_fn_constructor_connectionid_new(_uniffiStatus)
+	}))
+}
+
+
+
+
+// Textual form of the identifier, to pass to the VPN protocol
+// (OpenVPN, NordWhisper, etc.).
+func (_self *ConnectionId) AsString() string {
+	_pointer := _self.ffiObject.incrementPointer("*ConnectionId")
+	defer _self.ffiObject.decrementPointer()
+	return FfiConverterStringINSTANCE.Lift(rustCall(func(_uniffiStatus *C.RustCallStatus) RustBufferI {
+		return GoRustBuffer {
+		inner: C.uniffi_ens_fn_method_connectionid_as_string(
+		_pointer,_uniffiStatus),
+	}
+	}))
+}
+func (object *ConnectionId) Destroy() {
+	runtime.SetFinalizer(object, nil)
+	object.ffiObject.destroy()
+}
+
+type FfiConverterConnectionId struct {}
+
+var FfiConverterConnectionIdINSTANCE = FfiConverterConnectionId{}
+
+
+func (c FfiConverterConnectionId) Lift(pointer unsafe.Pointer) *ConnectionId {
+	result := &ConnectionId {
+		newFfiObject(
+			pointer,
+			func(pointer unsafe.Pointer, status *C.RustCallStatus) unsafe.Pointer {
+				return C.uniffi_ens_fn_clone_connectionid(pointer, status)
+			},
+			func(pointer unsafe.Pointer, status *C.RustCallStatus) {
+				C.uniffi_ens_fn_free_connectionid(pointer, status)
+			},
+		),
+	}
+	runtime.SetFinalizer(result, (*ConnectionId).Destroy)
+	return result
+}
+
+func (c FfiConverterConnectionId) Read(reader io.Reader) *ConnectionId {
+	return c.Lift(unsafe.Pointer(uintptr(readUint64(reader))))
+}
+
+func (c FfiConverterConnectionId) Lower(value *ConnectionId) unsafe.Pointer {
+	// TODO: this is bad - all synchronization from ObjectRuntime.go is discarded here,
+	// because the pointer will be decremented immediately after this function returns,
+	// and someone will be left holding onto a non-locked pointer.
+	pointer := value.ffiObject.incrementPointer("*ConnectionId")
+	defer value.ffiObject.decrementPointer()
+	return pointer
+	
+}
+
+func (c FfiConverterConnectionId) Write(writer io.Writer, value *ConnectionId) {
+	writeUint64(writer, uint64(uintptr(c.Lower(value))))
+}
+
+type FfiDestroyerConnectionId struct {}
+
+func (_ FfiDestroyerConnectionId) Destroy(value *ConnectionId) {
+		value.Destroy()
+}
+
+
+
+
+
 // A single connection-error notification pushed from the VPN server.
 type ConnectionErrorNotification struct {
 	// Machine-readable classification of the notification.
@@ -1264,12 +1372,16 @@ type Credentials struct {
 	Password HiddenString
 	// Which VPN protocol this credential pair authenticates.
 	Kind CredentialsKind
+	// Identifier of the VPN session this ENS connection belongs to.
+	// Must be the same value given to the VPN protocol for this session.
+	ConnectionId *ConnectionId
 }
 
 func (r *Credentials) Destroy() {
 		FfiDestroyerTypeHiddenString{}.Destroy(r.Username);
 		FfiDestroyerTypeHiddenString{}.Destroy(r.Password);
 		FfiDestroyerCredentialsKind{}.Destroy(r.Kind);
+		FfiDestroyerConnectionId{}.Destroy(r.ConnectionId);
 }
 
 type FfiConverterCredentials struct {}
@@ -1285,6 +1397,7 @@ func (c FfiConverterCredentials) Read(reader io.Reader) Credentials {
 			FfiConverterTypeHiddenStringINSTANCE.Read(reader),
 			FfiConverterTypeHiddenStringINSTANCE.Read(reader),
 			FfiConverterCredentialsKindINSTANCE.Read(reader),
+			FfiConverterConnectionIdINSTANCE.Read(reader),
 	}
 }
 
@@ -1296,6 +1409,7 @@ func (c FfiConverterCredentials) Write(writer io.Writer, value Credentials) {
 		FfiConverterTypeHiddenStringINSTANCE.Write(writer, value.Username);
 		FfiConverterTypeHiddenStringINSTANCE.Write(writer, value.Password);
 		FfiConverterCredentialsKindINSTANCE.Write(writer, value.Kind);
+		FfiConverterConnectionIdINSTANCE.Write(writer, value.ConnectionId);
 }
 
 type FfiDestroyerCredentials struct {}
@@ -2015,8 +2129,9 @@ type ErrorNotificationCallback interface {
 	
 	// Delivers a connection-error notification received from the server.
 	// May be called zero or more times over the life of the connection.
-	// A panic or unhandled exception raised here ends the session, which is
-	// then reported through `disconnected`.
+	//
+	// Prevent any errors from escaping. Doing so is a caller bug and may crash
+	// the process.
 	Notify(notification ConnectionErrorNotification) 
 	
 	// Signals that the ENS session has ended and no further `notify`

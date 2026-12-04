@@ -540,6 +540,27 @@ void uniffi_ens_fn_free_connection(void* ptr, RustCallStatus *out_status
 void uniffi_ens_fn_method_connection_shutdown(void* ptr, RustCallStatus *out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_FN_CLONE_CONNECTIONID
+#define UNIFFI_FFIDEF_UNIFFI_ENS_FN_CLONE_CONNECTIONID
+void* uniffi_ens_fn_clone_connectionid(void* ptr, RustCallStatus *out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_FN_FREE_CONNECTIONID
+#define UNIFFI_FFIDEF_UNIFFI_ENS_FN_FREE_CONNECTIONID
+void uniffi_ens_fn_free_connectionid(void* ptr, RustCallStatus *out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_FN_CONSTRUCTOR_CONNECTIONID_NEW
+#define UNIFFI_FFIDEF_UNIFFI_ENS_FN_CONSTRUCTOR_CONNECTIONID_NEW
+void* uniffi_ens_fn_constructor_connectionid_new(RustCallStatus *out_status
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_FN_METHOD_CONNECTIONID_AS_STRING
+#define UNIFFI_FFIDEF_UNIFFI_ENS_FN_METHOD_CONNECTIONID_AS_STRING
+RustBuffer uniffi_ens_fn_method_connectionid_as_string(void* ptr, RustCallStatus *out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_ENS_FN_INIT_CALLBACK_VTABLE_ERRORNOTIFICATIONCALLBACK
 #define UNIFFI_FFIDEF_UNIFFI_ENS_FN_INIT_CALLBACK_VTABLE_ERRORNOTIFICATIONCALLBACK
 void uniffi_ens_fn_init_callback_vtable_errornotificationcallback(UniffiVTableCallbackInterfaceErrorNotificationCallback* vtable
@@ -970,9 +991,21 @@ uint16_t uniffi_ens_checksum_method_connection_shutdown(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_METHOD_CONNECTIONID_AS_STRING
+#define UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_METHOD_CONNECTIONID_AS_STRING
+uint16_t uniffi_ens_checksum_method_connectionid_as_string(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_CONSTRUCTOR_CONFIG_NEW
 #define UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_CONSTRUCTOR_CONFIG_NEW
 uint16_t uniffi_ens_checksum_constructor_config_new(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_CONSTRUCTOR_CONNECTIONID_NEW
+#define UNIFFI_FFIDEF_UNIFFI_ENS_CHECKSUM_CONSTRUCTOR_CONNECTIONID_NEW
+uint16_t uniffi_ens_checksum_constructor_connectionid_new(void
     
 );
 #endif
